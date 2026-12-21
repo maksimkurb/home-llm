@@ -454,3 +454,21 @@ def test_parse_extra_body_accepts_all_input_shapes():
         parse_extra_body("[1, 2]")
     with pytest.raises(ValueError):
         parse_extra_body("not json")
+
+
+def test_get_oai_formatted_messages_keeps_plain_assistant_replies():
+    """Spoken answers are part of the history; without them the model answers old questions again."""
+    from homeassistant.components import conversation
+
+    from custom_components.llama_conversation.utils import get_oai_formatted_messages
+
+    history = [
+        conversation.UserContent(content="what is for dinner?"),
+        conversation.AssistantContent(agent_id="agent", content="Soup."),
+        conversation.UserContent(content="which lights are on?"),
+    ]
+
+    messages = get_oai_formatted_messages(history)
+
+    assert [m["role"] for m in messages] == ["user", "assistant", "user"]
+    assert messages[1]["content"] == "Soup."
